@@ -1,0 +1,533 @@
+﻿```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LoS Constructivist Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        body { -webkit-tap-highlight-color: transparent; }
+        .hidden-screen { display: none !important; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        .slide-up { animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-800 font-sans h-screen w-screen overflow-hidden flex flex-col justify-center items-center">
+
+
+    <div class="w-full h-full max-w-md bg-slate-50 shadow-2xl relative overflow-hidden flex flex-col" id="app-container">
+
+
+        <!-- SCREEN 1: ROLE -->
+        <div id="screen-role" class="absolute inset-0 bg-slate-900 z-50 flex flex-col items-center justify-center p-8 space-y-8 fade-in">
+            <div class="w-20 h-20 bg-blue-600 rounded-[2rem] flex items-center justify-center shadow-2xl shadow-blue-500/50 rotate-3">
+                <i class="ph-bold ph-compass-tool text-4xl text-white"></i>
+            </div>
+            <div class="text-center">
+                <h1 class="text-4xl font-black italic text-white uppercase tracking-tighter">LoS <span class="text-blue-500">Pro</span></h1>
+                <p class="text-[10px] font-mono text-slate-400 uppercase tracking-[0.2em] mt-2">Constructivist Ed.</p>
+            </div>
+            <div class="w-full space-y-3 pt-6">
+                <button onclick="setRole('teacher')" class="w-full p-6 bg-slate-800 border-2 border-slate-700 rounded-3xl font-bold text-white flex justify-between items-center active:bg-blue-600 transition-all">
+                    <div class="flex items-center gap-3"><i class="ph-bold ph-chalkboard-teacher text-xl"></i> Teacher</div>
+                    <i class="ph-bold ph-caret-right opacity-30"></i>
+                </button>
+                <button onclick="setRole('student')" class="w-full p-6 bg-slate-800 border-2 border-slate-700 rounded-3xl font-bold text-white flex justify-between items-center active:bg-emerald-600 transition-all">
+                    <div class="flex items-center gap-3"><i class="ph-bold ph-student text-xl"></i> Student</div>
+                    <i class="ph-bold ph-caret-right opacity-30"></i>
+                </button>
+            </div>
+        </div>
+
+
+        <!-- SCREEN 2: JOIN -->
+        <div id="screen-room" class="absolute inset-0 bg-slate-50 z-40 flex flex-col items-center justify-center p-6 hidden-screen fade-in">
+            <div class="w-full bg-white p-8 rounded-[2.5rem] shadow-xl border border-slate-100 space-y-6 slide-up">
+                <h2 class="text-xl font-black uppercase tracking-widest text-center text-blue-600">Connect Room</h2>
+                <div id="student-name-container" class="space-y-2 hidden-screen">
+                    <input type="text" id="input-name" placeholder="Your Name" class="w-full p-4 bg-slate-50 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 font-bold border border-slate-200">
+                </div>
+                <div class="space-y-2">
+                    <input type="text" id="input-room" placeholder="ROOM CODE" class="w-full p-4 bg-slate-50 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 font-mono font-bold uppercase border border-slate-200 text-center">
+                </div>
+                <button onclick="joinRoom()" class="w-full py-4 bg-blue-600 text-white font-black rounded-2xl shadow-lg uppercase active:scale-95 transition-all">Enter</button>
+                <button onclick="goBackToRole()" class="w-full py-3 text-slate-400 text-xs font-bold uppercase tracking-wider">Cancel</button>
+            </div>
+        </div>
+
+
+        <!-- SCREEN 3: MAIN APP -->
+        <div id="screen-main" class="flex-1 flex flex-col hidden-screen fade-in h-full relative">
+            <header class="bg-slate-900 p-6 pt-12 text-white flex justify-between items-end shadow-lg z-20">
+                <div>
+                    <h1 class="font-black italic text-lg leading-none uppercase">LoS PRO</h1>
+                    <p class="text-[9px] font-mono opacity-50 mt-1 uppercase bg-white/10 px-2 py-0.5 rounded inline-block" id="display-room">ROOM: ---</p>
+                </div>
+                <button onclick="location.reload()" class="p-2 bg-white/10 rounded-full active:bg-white/20"><i class="ph-bold ph-power"></i></button>
+            </header>
+
+
+            <nav class="flex bg-white border-b border-slate-100 z-10 shadow-sm relative">
+                <button id="tab-btn-monitor" onclick="switchTab('monitor')" class="hidden-screen flex-1 py-4 text-[9px] font-black uppercase tracking-tighter text-slate-400"><i class="ph-bold ph-users text-lg mb-1 block mx-auto"></i> Monitor</button>
+                <button id="tab-btn-solver" onclick="switchTab('solver')" class="flex-1 py-4 text-[9px] font-black uppercase tracking-tighter text-blue-600 border-b-4 border-blue-600"><i class="ph-bold ph-triangle text-lg mb-1 block mx-auto"></i> Geometry</button>
+                <button id="tab-btn-calc" onclick="switchTab('calc')" class="flex-1 py-4 text-[9px] font-black uppercase tracking-tighter text-slate-400"><i class="ph-bold ph-calculator text-lg mb-1 block mx-auto"></i> Calc</button>
+                <button id="tab-btn-notes" onclick="switchTab('notes')" class="flex-1 py-4 text-[9px] font-black uppercase tracking-tighter text-slate-400"><i class="ph-bold ph-pencil-simple text-lg mb-1 block mx-auto"></i> Notes</button>
+            </nav>
+
+
+            <main class="flex-1 overflow-y-auto bg-slate-50 pb-10 relative">
+                
+                <!-- MONITOR TAB -->
+                <div id="tab-monitor" class="hidden-screen p-5 space-y-4">
+                    <div class="bg-indigo-600 p-6 rounded-[2rem] shadow-lg shadow-indigo-200 text-white space-y-4 relative overflow-hidden">
+                        <i class="ph-bold ph-target absolute -right-4 -bottom-4 text-8xl opacity-10"></i>
+                        <h3 class="font-black uppercase tracking-widest text-[10px] opacity-70">Interactive Lesson</h3>
+                        <p class="text-sm font-bold leading-snug">Push your current Geometry parameters to all students as an active Quiz.</p>
+                        <div class="flex gap-2">
+                            <button onclick="launchQuiz()" class="flex-1 py-3 bg-white text-indigo-600 rounded-xl font-black text-xs uppercase shadow-sm active:scale-95"><i class="ph-bold ph-rocket-launch"></i> Launch Quiz</button>
+                            <button onclick="endQuiz()" class="flex-1 py-3 bg-indigo-800 text-white rounded-xl font-black text-xs uppercase shadow-sm active:scale-95"><i class="ph-bold ph-stop-circle"></i> End Quiz</button>
+                        </div>
+                    </div>
+                    <div id="student-grid" class="grid gap-4"></div>
+                </div>
+
+
+                <!-- SOLVER TAB -->
+                <div id="tab-solver" class="p-5 space-y-6 slide-up">
+                    <div class="bg-slate-900 h-64 rounded-[2.5rem] relative flex items-center justify-center shadow-inner overflow-hidden border-4 border-slate-800">
+                        <svg viewBox="0 0 100 100" class="w-full h-full p-8" id="svg-graph"></svg>
+                        <div id="graph-label" class="absolute bottom-3 text-[8px] font-black uppercase text-white/20 tracking-[0.5em] flex items-center gap-2"><i class="ph-bold ph-ruler"></i> Auto Plot</div>
+                    </div>
+
+
+                    <!-- STANDARD INPUT MODE -->
+                    <div id="standard-mode-ui" class="bg-white p-6 rounded-[2.5rem] border shadow-sm space-y-5">
+                        <div class="flex justify-between items-center mb-2 border-b border-slate-100 pb-4">
+                             <span class="text-[10px] font-black uppercase text-blue-600">Parameters</span>
+                             <select id="input-scenario" onchange="updateScenarioUI()" class="bg-slate-100 px-3 py-2 rounded-lg text-[9px] font-black uppercase outline-none text-slate-600"><option value="SSA">SSA</option><option value="ASA">ASA</option></select>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3" id="input-fields-container"></div>
+                        <button onclick="executeMath()" class="w-full py-5 bg-blue-600 text-white font-black rounded-2xl shadow-xl uppercase text-[10px] tracking-widest active:scale-95">Auto Solve</button>
+                    </div>
+
+
+                    <!-- QUIZ MODE UI (Constructivist) -->
+                    <div id="quiz-mode-ui" class="hidden-screen bg-white p-6 rounded-[2.5rem] border shadow-sm space-y-5 border-indigo-200">
+                        <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-100 text-center">
+                            <span class="text-[9px] font-black uppercase text-indigo-500 tracking-widest"><i class="ph-bold ph-lock-key"></i> Teacher's Givens</span>
+                            <div class="grid grid-cols-3 gap-2 mt-2 font-mono text-indigo-800 font-bold text-sm" id="quiz-givens-display"></div>
+                        </div>
+                        <div class="space-y-3">
+                            <span class="text-[10px] font-black uppercase text-slate-400">Construct Your Answer</span>
+                            <div class="grid grid-cols-2 gap-3" id="quiz-inputs-container"></div>
+                            <button onclick="checkQuizAnswer()" class="w-full py-5 bg-indigo-600 text-white font-black rounded-2xl shadow-xl uppercase text-[10px] tracking-widest active:scale-95"><i class="ph-bold ph-check-square-offset text-sm"></i> Verify Visually</button>
+                        </div>
+                    </div>
+
+
+                    <div id="results-container" class="space-y-3"></div>
+                </div>
+
+
+                <!-- CALC TAB -->
+                <div id="tab-calc" class="hidden-screen p-5 space-y-4 h-full flex flex-col">
+                    <div class="bg-slate-900 p-8 pt-12 pb-6 rounded-[2.5rem] text-right text-white font-mono text-4xl shadow-inner overflow-hidden truncate border-4 border-slate-800">
+                        <span id="calc-display">0</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-3 flex-1 pb-4">
+                        <button
+onclick="calcPress('sin(')" class="btn-calc bg-white border">sin</button>
+                        <button onclick="calcPress('cos(')" class="btn-calc bg-white border">cos</button>
+                        <button onclick="calcPress('tan(')" class="btn-calc bg-white border">tan</button>
+                        <button onclick="calcPress('AC')" class="btn-calc bg-rose-500 text-white">AC</button>
+                        <button onclick="calcPress('asin(')" class="btn-calc bg-slate-100 text-[10px]">sin⁻¹</button>
+                        <button onclick="calcPress('7')" class="btn-calc bg-white border text-lg">7</button>
+                        <button onclick="calcPress('8')" class="btn-calc bg-white border text-lg">8</button>
+                        <button onclick="calcPress('/')" class="btn-calc bg-blue-100 text-blue-600 text-lg">÷</button>
+                        <button onclick="calcPress('acos(')" class="btn-calc bg-slate-100 text-[10px]">cos⁻¹</button>
+                        <button onclick="calcPress('4')" class="btn-calc bg-white border text-lg">4</button>
+                        <button onclick="calcPress('5')" class="btn-calc bg-white border text-lg">5</button>
+                        <button onclick="calcPress('*')" class="btn-calc bg-blue-100 text-blue-600 text-lg">×</button>
+                        <button onclick="calcPress('1')" class="btn-calc bg-white border text-lg">1</button>
+                        <button onclick="calcPress('2')" class="btn-calc bg-white border text-lg">2</button>
+                        <button onclick="calcPress('3')" class="btn-calc bg-white border text-lg">3</button>
+                        <button onclick="calcPress('-')" class="btn-calc bg-blue-100 text-blue-600 text-lg">-</button>
+                        <button onclick="calcPress('(')" class="btn-calc bg-slate-100">(</button>
+                        <button onclick="calcPress(')')" class="btn-calc bg-slate-100">)</button>
+                        <button onclick="calcPress('0')" class="btn-calc bg-white border text-lg">0</button>
+                        <button onclick="calcPress('=')" class="btn-calc bg-blue-600 text-white text-xl">=</button>
+                    </div>
+                </div>
+
+
+                <!-- NOTES TAB -->
+                <div id="tab-notes" class="hidden-screen p-5 h-[calc(100vh-160px)]">
+                    <div class="h-full border-2 border-dashed border-slate-300 rounded-[2.5rem] relative bg-white overflow-hidden shadow-inner flex flex-col">
+                        <canvas id="drawing-canvas" class="flex-1 w-full bg-white cursor-crosshair"></canvas>
+                        <button onclick="clearCanvas()" class="absolute bottom-6 right-6 p-4 bg-rose-500 text-white rounded-2xl shadow-xl active:scale-90"><i class="ph-bold ph-eraser text-xl"></i></button>
+                    </div>
+                </div>
+
+
+            </main>
+        </div>
+    </div>
+
+
+    <!-- FIREBASE & LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+
+        let auth, db;
+        const appId = 'los-constructivist-v1';
+        
+        // YOUR CUSTOM FIREBASE CONFIGURATION
+        const firebaseConfig = {
+            apiKey: "AIzaSyD-xs1coUZPN-bSwbdZblb-uosNZVdkBK0",
+            authDomain: "los-pro-app.firebaseapp.com",
+            projectId: "los-pro-app",
+            storageBucket: "los-pro-app.firebasestorage.app",
+            messagingSenderId: "985573873641",
+            appId: "1:985573873641:web:14bb7b529ad9ca5acc1d78",
+            measurementId: "G-1X69RDWK0Z"
+        };
+        
+        try {
+            const app = initializeApp(firebaseConfig);
+            auth = getAuth(app); 
+            db = getFirestore(app); 
+            signInAnonymously(auth);
+            console.log("Database successfully connected!");
+        } catch (e) { 
+            console.warn("Firebase Init Error:", e); 
+        }
+
+
+        window.AppState = {
+            role: null, roomId: '', studentName: '', userUid: null,
+            activeTab: 'solver', scenario: 'SSA', calcStr: '0',
+            inputs: { a: 62, A: 30, b: 12, c: 15, B: 60 },
+            quiz: null, unsubs: []
+        };
+
+
+        const toRad = d => d * Math.PI / 180;
+        const toDeg = r => r * 180 / Math.PI;
+
+
+        window.setRole = (r) => {
+            AppState.role = r;
+            document.getElementById('screen-role').classList.add('hidden-screen');
+            document.getElementById('screen-room').classList.remove('hidden-screen');
+            document.getElementById('student-name-container').classList.toggle('hidden-screen', r !== 'student');
+        };
+
+
+        window.goBackToRole = () => {
+            document.getElementById('screen-room').classList.add('hidden-screen');
+            document.getElementById('screen-role').classList.remove('hidden-screen');
+        };
+
+
+        window.joinRoom = () => {
+            const room = document.getElementById('input-room').value.toUpperCase();
+            if (!room) return; AppState.roomId = room;
+            AppState.studentName = document.getElementById('input-name').value || 'Teacher';
+            if (auth?.currentUser) AppState.userUid = auth.currentUser.uid;
+
+
+            document.getElementById('screen-room').classList.add('hidden-screen');
+            document.getElementById('screen-main').classList.remove('hidden-screen');
+            document.getElementById('display-room').innerText = `ROOM: ${room}`;
+            if (AppState.role === 'teacher') document.getElementById('tab-btn-monitor').classList.remove('hidden-screen');
+
+
+            updateScenarioUI(); initCanvas(); setupFirebaseListeners(); executeMath();
+        };
+
+
+        window.switchTab = (tab) => {
+            AppState.activeTab = tab;
+            ['monitor', 'solver', 'calc', 'notes'].forEach(t => {
+                const b = document.getElementById(`tab-btn-${t}`), c = document.getElementById(`tab-${t}`);
+                if (!b || !c) return;
+                if (t === tab) { b.classList.add('text-blue-600', 'border-b-4', 'border-blue-600'); c.classList.remove('hidden-screen'); } 
+                else { b.classList.remove('text-blue-600', 'border-b-4', 'border-blue-600'); c.classList.add('hidden-screen'); }
+            });
+            if (tab === 'notes') resizeCanvas();
+        };
+
+
+        // --- FIREBASE SYNC ---
+        function setupFirebaseListeners() {
+            if (!db || !AppState.roomId) return;
+            AppState.unsubs.forEach(u => u()); AppState.unsubs = [];
+            
+            // Global State (Quizzes)
+            const unsubRoom = onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', `room_${AppState.roomId}`, 'GLOBAL_STATE'), (snap) => {
+                if (snap.exists() && snap.data().quiz) {
+                    AppState.quiz = snap.data().quiz;
+                    renderQuizMode(true);
+                } else {
+                    AppState.quiz = null;
+                    renderQuizMode(false);
+                }
+            });
+            AppState.unsubs.push(unsubRoom);
+
+
+            // Teacher Monitor
+            if (AppState.role === 'teacher') {
+                const unsubClass = onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', `room_${AppState.roomId}`), (snap) => {
+                    let html = '';
+                    snap.docs.forEach(doc => {
+                        if (doc.id === 'GLOBAL_STATE' || doc.id === AppState.userUid) return;
+                        const s = doc.data();
+                        html += `
+                        <div class="bg-white p-4 rounded-3xl border shadow-sm slide-up">
+                            <div class="flex justify-between mb-3"><span class="font-bold text-xs"><i class="ph-fill ph-user-circle text-blue-500"></i> ${s.name||'Student'}</span><span class="text-[9px] font-black text-blue-400 uppercase">${s.scenario||'Idle'}</span></div>
+                            <div class="bg-slate-50 rounded-2xl p-3 text-[9px] font-mono border text-slate-600 leading-relaxed mb-2">${s.solutionText || 'No Data'}</div>
+                            <div class="bg-slate-900 rounded-2xl h-20 overflow-hidden flex items-center justify-center">${s.notesImage ? `<img src="${s.notesImage}" class="max-h-full" />` : '<i class="ph-bold ph-pencil-simple text-white/10"></i>'}</div>
+                        </div>`;
+                    });
+                    document.getElementById('student-grid').innerHTML = html || `<div class="text-center p-8 text-slate-400 font-bold text-xs">Waiting for students...</div>`;
+                });
+                AppState.unsubs.push(unsubClass);
+            }
+        }
+
+
+        async function pushStudentData(data) {
+            if (AppState.role !== 'student' || !db || !AppState.userUid) return;
+            try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', `room_${AppState.roomId}`, AppState.userUid), { ...data, name: AppState.studentName, lastUpdate: serverTimestamp() }, { merge: true }); } catch(e){}
+        }
+
+
+        // --- TEACHER QUIZ CONTROLS ---
+        window.launchQuiz = async () => {
+            if (!db) return alert("System not connected to database. Please check your network.");
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', `room_${AppState.roomId}`, 'GLOBAL_STATE'), { 
+                quiz: { active: true, scenario: AppState.scenario, givens: { ...AppState.inputs } } 
+            }, { merge: true });
+            alert("Quiz Launched Successfully! Students' screens are now locked to these givens.");
+        };
+        window.endQuiz = async () => {
+            if (!db) return alert("System not connected to database.");
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', `room_${AppState.roomId}`, 'GLOBAL_STATE'), { quiz: null }, { merge: true });
+            alert("Quiz Ended. Students can now freely auto-solve.");
+        };
+
+
+        // --- QUIZ & CONSTRUCTIVIST LOGIC ---
+        function renderQuizMode(isActive) {
+            const stdUI = document.getElementById('standard-mode-ui');
+            const quizUI = document.getElementById('quiz-mode-ui');
+            const resC = document.getElementById('results-container');
+            
+            if (isActive) {
+                stdUI.classList.add('hidden-screen'); quizUI.classList.remove('hidden-screen');
+                document.getElementById('graph-label').innerHTML = `<i class="ph-bold ph-detective"></i> Visual Verification`;
+                
+                // Set Givens Display
+                const q = AppState.quiz;
+                let gHtml = ''; let inpHtml = '';
+                if (q.scenario === 'SSA') {
+                    gHtml = `<div>a = ${q.givens.a}</div><div>∠A = ${q.givens.A}°</div><div>b = ${q.givens.b}</div>`;
+                    inpHtml = `
+                        <div class="space-y-1"><label class="text-[8px] font-black uppercase text-slate-400 ml-1">Your Side c</label><input type="number" id="quiz-ans-c" class="w-full p-4 bg-slate-50 rounded-xl font-bold border-2 focus:border-indigo-500 outline-none"></div>
+                        <div class="space-y-1"><label class="text-[8px] font-black uppercase text-slate-400 ml-1">Your ∠B</label><input type="number" id="quiz-ans-B" class="w-full p-4 bg-slate-50 rounded-xl font-bold border-2 focus:border-indigo-500 outline-none"></div>`;
+                } else {
+                    gHtml = `<div>c = ${q.givens.c}</div><div>∠A = ${q.givens.A}°</div><div>∠B = ${q.givens.B}°</div>`;
+                    inpHtml = `
+                        <div class="space-y-1"><label class="text-[8px] font-black uppercase text-slate-400 ml-1">Your Side a</label><input type="number" id="quiz-ans-a" class="w-full p-4 bg-slate-50 rounded-xl font-bold border-2 focus:border-indigo-500 outline-none"></div>
+                        <div class="space-y-1"><label class="text-[8px] font-black uppercase text-slate-400 ml-1">Your Side b</label><input type="number" id="quiz-ans-b" class="w-full p-4 bg-slate-50 rounded-xl font-bold border-2 focus:border-indigo-500 outline-none"></div>`;
+                }
+document.getElementById('quiz-givens-display').innerHTML = gHtml;
+                document.getElementById('quiz-inputs-container').innerHTML = inpHtml;
+                resC.innerHTML = ''; document.getElementById('svg-graph').innerHTML = '';
+            } else {
+                stdUI.classList.remove('hidden-screen'); quizUI.classList.add('hidden-screen');
+                document.getElementById('graph-label').innerHTML = `<i class="ph-bold ph-ruler"></i> Auto Plot`;
+                executeMath();
+            }
+        }
+
+
+        window.checkQuizAnswer = () => {
+            const svg = document.getElementById('svg-graph');
+            const resC = document.getElementById('results-container');
+            const q = AppState.quiz;
+            let stuA = 0, stuB = 0, stuC = 0, stuAngleB = 0;
+
+
+            if (q.scenario === 'SSA') {
+                stuC = parseFloat(document.getElementById('quiz-ans-c').value) || 0;
+                stuAngleB = parseFloat(document.getElementById('quiz-ans-B').value) || 0;
+            } else {
+                stuA = parseFloat(document.getElementById('quiz-ans-a').value) || 0;
+                stuB = parseFloat(document.getElementById('quiz-ans-b').value) || 0;
+            }
+
+
+            // PLOT LOGIC (Origin is Vertex A)
+            let sc, xA = 15, yA = 85, xB, yB, xC1, yC1, xC2, yC2;
+
+
+            if (q.scenario === 'SSA') {
+                if (stuC <= 0 || stuAngleB <= 0) return alert("Enter valid answers to verify.");
+                sc = 70 / Math.max(q.givens.a, q.givens.b, stuC);
+                xB = xA + (stuC * sc); yB = yA;
+                xC1 = xA + (q.givens.b * sc * Math.cos(toRad(q.givens.A)));
+                yC1 = yA - (q.givens.b * sc * Math.sin(toRad(q.givens.A)));
+                xC2 = xB - (q.givens.a * sc * Math.cos(toRad(stuAngleB)));
+                yC2 = yB - (q.givens.a * sc * Math.sin(toRad(stuAngleB)));
+            } else {
+                if (stuA <= 0 || stuB <= 0) return alert("Enter valid answers to verify.");
+                sc = 70 / Math.max(q.givens.c, stuA, stuB);
+                xB = xA + (q.givens.c * sc); yB = yA;
+                xC1 = xA + (stuB * sc * Math.cos(toRad(q.givens.A)));
+                yC1 = yA - (stuB * sc * Math.sin(toRad(q.givens.A)));
+                xC2 = xB - (stuA * sc * Math.cos(toRad(q.givens.B)));
+                yC2 = yB - (stuA * sc * Math.sin(toRad(q.givens.B)));
+            }
+
+
+            let html = `
+                <path d="M ${xA} ${yA} L ${xB} ${yB}" stroke="#cbd5e1" stroke-width="3" />
+                <path d="M ${xA} ${yA} L ${xC1} ${yC1}" stroke="#3b82f6" stroke-width="3" />
+                <path d="M ${xB} ${yB} L ${xC2} ${yC2}" stroke="#10b981" stroke-width="3" />
+                <circle cx="${xC1}" cy="${yC1}" r="3" fill="#3b82f6"/>
+                <circle cx="${xC2}" cy="${yC2}" r="3" fill="#10b981"/>
+            `;
+
+
+            const dx = xC1 - xC2; const dy = yC1 - yC2;
+            const gapPixels = Math.sqrt(dx*dx + dy*dy);
+            const isCorrect = gapPixels < 3; 
+
+
+            if (isCorrect) {
+                resC.innerHTML = `<div class="bg-emerald-50 p-5 rounded-[2rem] border border-emerald-100 flex items-center gap-4 slide-up"><i class="ph-fill ph-check-circle text-3xl text-emerald-500"></i><div><p class="font-black text-[10px] text-emerald-600 uppercase">Perfect Math!</p><p class="text-xs font-bold text-emerald-800">The triangle closes perfectly.</p></div></div>`;
+                pushStudentData({ solutionText: 'CORRECT', scenario: 'Quiz Passed' });
+            } else {
+                html += `<path d="M ${xC1} ${yC1} L ${xC2} ${yC2}" stroke="#f43f5e" stroke-width="2" stroke-dasharray="4 4" />`;
+                resC.innerHTML = `<div class="bg-rose-50 p-5 rounded-[2rem] border border-rose-100 flex items-center gap-4 slide-up"><i class="ph-fill ph-warning-circle text-3xl text-rose-500"></i><div><p class="font-black text-[10px] text-rose-600 uppercase">Gap Detected</p><p class="text-xs font-bold text-rose-800">Lines do not connect. Recalculate!</p></div></div>`;
+                pushStudentData({ solutionText: 'Gap Detected', scenario: 'Trying Quiz' });
+            }
+            svg.innerHTML = html;
+        };
+
+
+        // --- STANDARD SOLVER LOGIC ---
+        window.updateScenarioUI = () => {
+            const sc = document.getElementById('input-scenario').value; AppState.scenario = sc;
+            const c = document.getElementById('input-fields-container');
+            if (sc === 'SSA') {
+                c.innerHTML = `
+                <div class="space-y-1"><label class="text-[8px] font-black uppercase text-slate-400 ml-1">Side a</label><input type="number" value="${AppState.inputs.a}" onchange="AppState.inputs.a=+this.value" class="w-full p-4 bg-slate-50 rounded-xl font-bold text-sm outline-none focus:bg-white border-2 border-transparent focus:border-blue-500"></div>
+                <div class="space-y-1"><label class="text-[8px] font-black uppercase text-slate-400 ml-1">Angle A°</label><input type="number" value="${AppState.inputs.A}" onchange="AppState.inputs.A=+this.value" class="w-full p-4 bg-slate-50 rounded-xl font-bold text-sm outline-none focus:bg-white border-2 border-transparent focus:border-blue-500"></div>
+                <div class="space-y-1"><label class="text-[8px] font-black uppercase text-slate-400 ml-1">Side b</label><input type="number" value="${AppState.inputs.b}" onchange="AppState.inputs.b=+this.value" class="w-full p-4 bg-slate-50 rounded-xl font-bold text-sm outline-none focus:bg-white border-2 border-transparent focus:border-blue-500"></div>`;
+            } else {
+                c.innerHTML = `
+                <div class="space-y-1"><label class="text-[8px] font-black uppercase text-slate-400 ml-1">Side c</label><input type="number" value="${AppState.inputs.c}" onchange="AppState.inputs.c=+this.value" class="w-full p-4 bg-slate-50 rounded-xl font-bold text-sm outline-none focus:bg-white border-2 border-transparent focus:border-blue-500"></div>
+                <div class="space-y-1"><label class="text-[8px] font-black uppercase text-slate-400 ml-1">Angle A°</label><input type="number" value="${AppState.inputs.A}" onchange="AppState.inputs.A=+this.value" class="w-full p-4 bg-slate-50 rounded-xl font-bold text-sm outline-none focus:bg-white border-2 border-transparent focus:border-blue-500"></div>
+                <div class="space-y-1"><label class="text-[8px] font-black uppercase text-slate-400 ml-1">Angle B°</label><input type="number" value="${AppState.inputs.B}" onchange="AppState.inputs.B=+this.value" class="w-full p-4 bg-slate-50 rounded-xl font-bold text-sm outline-none focus:bg-white border-2 border-transparent focus:border-blue-500"></div>`;
+            }
+        };
+
+
+        window.executeMath = () => {
+            const { a, A, b, c, B: angleB } = AppState.inputs; const sc = AppState.scenario;
+            let sols = []; let syncText = '';
+
+
+            if (sc === 'SSA') {
+                const h = b * Math.sin(toRad(A)), sinB = (b * Math.sin(toRad(A))) / a;
+                if (sinB <= 1) {
+                    const B1 = toDeg(Math.asin(sinB)), C1 = 180 - A - B1;
+                    sols.push({ a, b, c: (a * Math.sin(toRad(C1))) / Math.sin(toRad(A)), A, B: B1, C: C1 });
+                    if (A < 90 && a < b && a > h) {
+                        const B2 = 180 - B1, C2 = 180 - A - B2;
+                        sols.push({ a, b, c: (a * Math.sin(toRad(C2))) / Math.sin(toRad(A)), A, B: B2, C: C2 });
+                    }
+                }
+            } else if (sc === 'ASA') {
+                const C = 180 - A - angleB;
+                if (C > 0) sols.push({ a: (c * Math.sin(toRad(A))) / Math.sin(toRad(C)), b: (c * Math.sin(toRad(angleB))) / Math.sin(toRad(C)), c, A, B: angleB, C });
+            }
+
+
+            const svg = document.getElementById('svg-graph');
+            if (sols.length === 0) { svg.innerHTML = ''; syncText = 'Impossible'; } 
+            else {
+                let html = '';
+                sols.forEach((s, i) => {
+                    const scl = 70 / Math.max(s.a, s.b, s.c); const xA = 15, yA = 85; 
+                    const xC = xA + (s.b * scl), xB = xA + (s.c * scl * Math.cos(toRad(s.A))), yB = yA - (s.c * scl * Math.sin(toRad(s.A)));
+                    html += `<path d="M ${xA} ${yA} L ${xC} ${yA} L ${xB} ${yB} Z" fill="${i===0?"rgba(59,130,246,0.2)":"rgba(244,63,94,0.1)"}" stroke="${i===0?"#3b82f6":"#f43f5e"}" stroke-width="2.5" stroke-dasharray="${i===0?"0":"4 3"}" stroke-linejoin="round" />`;
+                });
+                svg.innerHTML = html;
+                syncText = sc === 'SSA' ? `c=${sols[0].c.toFixed(1)}, B=${sols[0].B.toFixed(1)}°` : `a=${sols[0].a.toFixed(1)}, b=${sols[0].b.toFixed(1)}°`;
+            }
+
+
+            const resC = document.getElementById('results-container');
+            if (sols.length === 0) resC.innerHTML = `<div class="bg-rose-50 p-5 rounded-[2rem] border border-rose-100"><p class="text-[9px] font-black text-rose-500 uppercase">Math Error</p><p class="text-xs font-bold text-rose-800">No triangle possible.</p></div>`;
+            else {
+                resC.innerHTML = sols.map((s, i) => `
+                    <div class="bg-blue-50 p-5 rounded-[2rem] border border-blue-100 slide-up mb-2">
+                        <p class="text-[9px] font-black text-blue-500 uppercase mb-2">Result ${i+1} ${i>0?'(Ambiguous)':''}</p>
+                        <div class="font-mono text-xs font-bold text-blue-800 bg-white p-3 rounded-xl">a=${s.a.toFixed(2)} | b=${s.b.toFixed(2)} | c=${s.c.toFixed(2)}<br>∠A=${s.A.toFixed(1)}° | ∠B=${s.B.toFixed(1)}° | ∠C=${s.C.toFixed(1)}°</div>
+                    </div>`).join('');
+            }
+            pushStudentData({ solutionText: syncText, scenario: sc });
+        };
+
+
+        // --- CALCULATOR ---
+        window.calcPress = (v) => {
+            const d = document.getElementById('calc-display');
+            if (v === 'AC') AppState.calcStr = '0';
+            else if (v === '=') {
+                try {
+                    let e = AppState.calcStr.replace(/sin\(/g, 'Math.sin(Math.PI/180*').replace(/cos\(/g, 'Math.cos(Math.PI/180*').replace(/tan\(/g, 'Math.tan(Math.PI/180*').replace(/asin\(/g, '180/Math.PI*Math.asin(').replace(/acos\(/g, '180/Math.PI*Math.acos(').replace(/atan\(/g, '180/Math.PI*Math.atan(');
+                    let res = eval(e); AppState.calcStr = isNaN(res) ? 'Error' : Number(res).toFixed(4).replace(/\.?0+$/, '');
+                } catch { AppState.calcStr = 'Error'; }
+            } else { AppState.calcStr = (AppState.calcStr === '0' || AppState.calcStr === 'Error') ? v : AppState.calcStr + v; }
+            d.innerText = AppState.calcStr; d.scrollLeft = d.scrollWidth;
+        };
+        document.querySelectorAll('.btn-calc').forEach(b => b.className += ' p-5 rounded-2xl font-bold flex items-center justify-center active:scale-90 transition-transform shadow-sm');
+
+
+        // --- CANVAS ---
+        let canvas, ctx, isDrawingState = false;
+        function initCanvas() {
+            canvas = document.getElementById('drawing-canvas'); ctx = canvas.getContext('2d'); resizeCanvas();
+            const start = e => { e.preventDefault(); isDrawingState=true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+            const draw = e => { e.preventDefault(); if(!isDrawingState) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+            const end = () => { isDrawingState=false; pushStudentData({ notesImage: canvas.toDataURL('image/webp', 0.1) }); };
+            canvas.addEventListener('touchstart', start, {passive: false}); canvas.addEventListener('touchmove', draw, {passive: false}); canvas.addEventListener('touchend', end);
+            canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', draw); canvas.addEventListener('mouseup', end);
+        }
+        function resizeCanvas() { if(!canvas) return; const r = canvas.parentElement.getBoundingClientRect(); canvas.width = r.width; canvas.height = r.height; if(ctx) { ctx.lineWidth=4; ctx.lineCap='round'; ctx.strokeStyle='#2563eb'; } }
+        function getPos(e) { const r = canvas.getBoundingClientRect(); return { x: (e.touches ? e.touches[0].clientX : e.clientX) - r.left, y: (e.touches ? e.touches[0].clientY : e.clientY) - r.top }; }
+        window.clearCanvas = () => { if(!ctx) return; ctx.clearRect(0, 0, canvas.width, canvas.height); pushStudentData({ notesImage: '' }); };
+        window.addEventListener('resize', () => { if(AppState.activeTab === 'notes') resizeCanvas(); });
+
+
+    </script>
+</body>
+</html>
+
+
+
+
+```
